@@ -239,7 +239,7 @@ export default function PracticeSession() {
             const letter = (opt.match(/^[A-H]/i)?.[0] ?? opt[0] ?? "").toUpperCase();
             const on = selected.includes(letter);
             return (
-              <button key=<ChemText text={opt} /> className={`option ${on ? "selected" : ""}`} onClick={() => toggleChoice(letter)}>
+              <button key={opt} type="button" className={`option ${on ? "selected" : ""}`} onClick={() => toggleChoice(letter)}>
                 <ChemText text={opt} />
               </button>
             );
