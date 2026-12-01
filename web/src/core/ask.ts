@@ -48,7 +48,7 @@ export async function askHubQuestion(hub: Hub, notes: Note[], question: string):
       ...history,
       { role: "user", content: text },
     ],
-    { temperature: 0.3, timeoutMs: 180_000 },
+    { temperature: 0.3, timeoutMs: 75_000 },
   );
   const assistantMsg: AskMessage = { id: id("msg"), role: "assistant", content: answer, createdAt: nowIso() };
   return saveThread({

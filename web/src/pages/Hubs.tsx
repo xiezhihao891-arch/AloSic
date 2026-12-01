@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Hub } from "@shared/learn";
-import { masteryLabel } from "@shared/learn";
+import { buildStatusLabel, masteryLabel, planHubResume } from "@shared/learn";
 import { formatTime } from "../api";
-import { buildHub, createHub, listHubs } from "../core/hubs";
+import { buildHub, createHub, isBuildInFlight, listHubs } from "../core/hubs";
 import { getSettingsPublic } from "../core/ai";
 
 export default function Hubs() {
@@ -19,8 +19,32 @@ export default function Hubs() {
   }
 
   useEffect(() => {
-    void refresh();
-    void getSettingsPublic().then((s) => setHasKey(s.hasKey));
+    let cancelled = false;
+    void getSettingsPublic().then((s) => {
+      if (!cancelled) setHasKey(s.hasKey);
+    });
+
+    async function start() {
+      const list = await listHubs();
+      if (cancelled) return;
+      setHubs(list);
+      for (const hub of list) {
+        if (planHubResume(hub, isBuildInFlight(hub.id)) === "resume") {
+          void buildHub(hub.id)
+            .then(() => refresh())
+            .catch(() => refresh());
+        }
+      }
+    }
+
+    void start();
+    const timer = window.setInterval(() => {
+      void refresh();
+    }, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   async function create() {
@@ -88,11 +112,7 @@ export default function Hubs() {
                 <p className="meta">
                   {hub.status === "ready"
                     ? masteryLabel(hub.progress.mastery, hub.progress.completed.length, hub.modules.length)
-                    : hub.status === "error"
-                      ? "整理失败，可打开后重试"
-                      : hub.status === "retrieving"
-                        ? "正在检索公开资料"
-                        : "正在整理学习路径"}
+                    : buildStatusLabel(hub, isBuildInFlight(hub.id))}
                   {" · "}
                   {formatTime(hub.updatedAt)}
                 </p>

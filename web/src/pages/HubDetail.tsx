@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Exam, Hub } from "@shared/learn";
-import { canOpenModule, masteryLabel } from "@shared/learn";
+import { canOpenModule, masteryLabel, planHubResume } from "@shared/learn";
 import { SOURCE_PROVIDER_LABEL } from "@shared/retrieveParse";
 import { formatTime } from "../api";
-import { buildHub, deleteHub, getHub, refreshMastery } from "../core/hubs";
+import { buildHub, deleteHub, getHub, isBuildInFlight, refreshMastery } from "../core/hubs";
 import { generateExam, listExams } from "../core/exams";
 
 export default function HubDetail() {
@@ -20,10 +20,62 @@ export default function HubDetail() {
     const data = await refreshMastery(await getHub(id));
     setHub(data);
     setExams(await listExams(data.id));
+    return data;
   }
 
   useEffect(() => {
-    load().catch((err: Error) => setError(err.message));
+    if (!id) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function tick() {
+      try {
+        const data = await getHub(id!);
+        if (cancelled) return;
+        const fresh = data.status === "ready" ? await refreshMastery(data) : data;
+        if (cancelled) return;
+        setHub(fresh);
+        if (fresh.status === "ready") {
+          setExams(await listExams(fresh.id));
+          setBusy(false);
+          return;
+        }
+        const unfinished = fresh.status === "retrieving" || fresh.status === "building";
+        if (unfinished && planHubResume(fresh, isBuildInFlight(fresh.id)) === "resume") {
+          setBusy(true);
+          setError("");
+          void buildHub(fresh.id)
+            .then(async (built) => {
+              if (cancelled) return;
+              setHub(built);
+              if (built.status === "ready") setExams(await listExams(built.id));
+            })
+            .catch(async (err) => {
+              if (cancelled) return;
+              setError((err as Error).message);
+              try {
+                setHub(await getHub(id!));
+              } catch {
+                /* keep last */
+              }
+            })
+            .finally(() => {
+              if (!cancelled) setBusy(false);
+            });
+        } else {
+          setBusy(isBuildInFlight(fresh.id));
+        }
+        timer = setTimeout(() => void tick(), 1000);
+      } catch (err) {
+        if (!cancelled) setError((err as Error).message);
+      }
+    }
+
+    void tick();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [id]);
 
   async function retry() {
@@ -90,10 +142,24 @@ export default function HubDetail() {
 
       {hub.status !== "ready" ? (
         <div className="card stack">
-          <p>{hub.status === "error" ? hub.errorMessage || "整理失败。" : busy || hub.status !== "ready" ? "正在检索公开资料并用模型整理学习路径，请稍候。" : ""}</p>
-          {hub.status === "error" && (
+          <p>
+            {hub.status === "error"
+              ? hub.errorMessage || "整理失败。"
+              : hub.buildDetail ||
+                (hub.buildStage === "retrieving" || hub.status === "retrieving"
+                  ? "正在检索公开资料"
+                  : hub.buildStage === "outlining"
+                    ? "正在整理大纲"
+                    : hub.buildStage === "writing"
+                      ? "正在写步骤讲解"
+                      : "正在整理学习路径")}
+          </p>
+          {hub.status !== "error" && (busy || isBuildInFlight(hub.id)) && (
+            <p className="muted small">离开页面或暂时关掉应用后，再打开会从已保存的进度继续。</p>
+          )}
+          {(hub.status === "error" || (!(busy || isBuildInFlight(hub.id)) && (hub.status === "retrieving" || hub.status === "building"))) && (
             <button className="btn" disabled={busy} onClick={() => void retry()}>
-              {busy ? "正在重试…" : "重新检索并整理"}
+              {busy ? "正在继续…" : hub.status === "error" ? "重试" : "继续"}
             </button>
           )}
         </div>

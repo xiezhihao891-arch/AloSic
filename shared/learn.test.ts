@@ -9,6 +9,11 @@ import {
   masteryLabel,
   normalizeAnswer,
   parseCurriculum,
+  parseOutline,
+  parseWrittenModules,
+  planHubResume,
+  buildStatusLabel,
+  hasMainlandSources,
   type SourceRef,
 } from "./learn.ts";
 
@@ -138,5 +143,71 @@ describe("bindModuleSources", () => {
     );
     expect(bound).toHaveLength(1);
     expect(bound[0]!.url).toContain("wikipedia");
+  });
+});
+
+describe("parseOutline and parseWrittenModules", () => {
+  it("parses an outline of 6-12 steps", () => {
+    const parsed = parseOutline({
+      title: "光合作用入门",
+      summary: "由易到难。",
+      modules: [
+        { title: "光是什么", goal: "能说出光与能量的关系" },
+        { title: "叶绿体", goal: "能指出光合作用的场所" },
+        { title: "原料与产物", goal: "能列出二氧化碳、水和氧气、有机物" },
+        { title: "光反应", goal: "能概述光反应做了什么" },
+        { title: "碳反应", goal: "能概述固碳的基本过程" },
+        { title: "影响因素", goal: "能举出光照和二氧化碳浓度的影响" },
+      ],
+    }, "光合作用");
+    expect(parsed.title).toBe("光合作用入门");
+    expect(parsed.items).toHaveLength(6);
+    expect(parsed.items[0]!.goal).toMatch(/光与能量/);
+  });
+
+  it("rejects a too-short outline", () => {
+    expect(() => parseOutline({ modules: [{ title: "A", goal: "g" }] }, "主题")).toThrow(/过短/);
+  });
+
+  it("keeps only a consecutive prefix of written modules and rejects tiny stubs", () => {
+    const expected = [
+      { title: "第一步", goal: "目标一" },
+      { title: "第二步", goal: "目标二" },
+    ];
+    const body = "这是一段足够长的讲解，用来说明概念、例子和容易混淆的地方。" + "内容补充。".repeat(20);
+    const check = { type: "short", prompt: "你能说说吗？", answer: "参考" };
+    const written = parseWrittenModules({
+      modules: [
+        { title: "第一步", goal: "目标一", body, check },
+        { title: "第二步", goal: "目标二", body: "太短了", check },
+      ],
+    }, expected);
+    expect(written).toHaveLength(1);
+    expect(written[0]!.title).toBe("第一步");
+    expect(() => parseWrittenModules({ modules: [{ title: "第一步", body: "短", check }] }, expected)).toThrow(/没有写出/);
+  });
+});
+
+describe("leave-page and process-death resume", () => {
+  it("treats retrieving or building with no in-flight build as resume", () => {
+    expect(planHubResume({ status: "retrieving" }, false)).toBe("resume");
+    expect(planHubResume({ status: "building" }, false)).toBe("resume");
+    expect(buildStatusLabel({ status: "building", buildDetail: "正在写第 3 / 8 步" }, false)).toBe(
+      "未完成，点开后会继续整理",
+    );
+  });
+
+  it("keeps a running build idle in the planner so a second run is not started", () => {
+    expect(planHubResume({ status: "building" }, true)).toBe("idle");
+    expect(buildStatusLabel({ status: "building", buildStage: "writing", buildDetail: "正在写第 3 / 8 步" }, true)).toBe(
+      "正在写第 3 / 8 步",
+    );
+  });
+});
+
+describe("hasMainlandSources", () => {
+  it("detects Baidu or Youdao hits so Wikipedia can be skipped", () => {
+    expect(hasMainlandSources([{ title: "词条", url: "https://baike.baidu.com/item/x", snippet: "", provider: "baidu_baike" }])).toBe(true);
+    expect(hasMainlandSources([{ title: "词条", url: "https://zh.wikipedia.org/wiki/x", snippet: "", provider: "wikipedia" }])).toBe(false);
   });
 });

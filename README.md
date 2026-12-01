@@ -18,9 +18,9 @@ AloSic 是一个装在自己设备上的探索式学习软件：只要连好你�
 
 1. 用手机自带的浏览器打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.4.1.apk`** 下载。  
+2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.4.2.apk`** 下载。  
    也可以直接用这个文件链接：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.1/AloSic-0.4.1.apk
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.2/AloSic-0.4.2.apk
 3. 下载完成后点开这个文件。如果系统提示「禁止安装未知来源的应用」或「不信任此来源」：
    - 打开手机 **设置 → 安全 / 应用管理 / 应用权限**（不同品牌名称略有不同）
    - 允许当前使用的浏览器或「文件管理」**安装未知来源的应用**
@@ -36,15 +36,15 @@ AloSic 是一个装在自己设备上的探索式学习软件：只要连好你�
 
 1. 打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.4.1-windows-x64.exe`**。  
+2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.4.2-windows-x64.exe`**。  
    直接链接：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.1/AloSic-Setup-0.4.1-windows-x64.exe
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.2/AloSic-Setup-0.4.2-windows-x64.exe
 3. 双击安装包。如果弹出「Windows 已保护你的电脑」或 SmartScreen 提示：点 **更多信息**，再点 **仍要运行**。看清名称是 AloSic 后再继续。这是自己打包的安装包，还没有购买 Windows 代码签名证书，系统常会多问一次。
 4. 安装不需要管理员权限，默认会装到当前用户目录，并在桌面和开始菜单创建白底花体 α 的 **AloSic** 快捷方式。
 5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台电脑上。
 
-如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.4.1-windows-x64.zip`**  
-https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.1/AloSic-0.4.1-windows-x64.zip  
+如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.4.2-windows-x64.zip`**  
+https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.2/AloSic-0.4.2-windows-x64.zip  
 解压后保留整个文件夹，双击其中的 **AloSic.exe**。不要只单独拷走这一个 exe。
 
 ---
@@ -59,11 +59,13 @@ https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.1/AloSic-0.4.
 
 ### 在中国大陆使用
 
-这一版（0.4.1）的目标是**不用 VPN 也能建立枢纽、学习和提问**。
+这一版（0.4.2）的目标是**不用 VPN 也能建立枢纽、学习和提问**。
 
 - 模型调用走你在「设置」里填写的 API 地址。默认的 DeepSeek（`https://api.deepseek.com`，推荐模型 `deepseek-flash`）在中国大陆一般可以直连。官方 OpenAI（`api.openai.com`）通常不能直连，除非你的网络本身可以访问。
-- 建立枢纽时的资料检索会**优先使用百度百科、有道词典**等在中国大陆通常可访问、且不必再注册额外密钥的公开来源。维基百科和 Wikidata 仍会尝试，连得上就补充引用，连不上会在大约数秒内跳过，不会长时间卡住，也不会编造这些出处。
+- 建立枢纽时的资料检索会**优先使用百度百科、有道词典**等在中国大陆通常可访问、且不必再注册额外密钥的公开来源。已经查到这些资料后，不再等待维基百科或 Wikidata。只有国内来源都不可用时，才会短超时尝试维基作为后备；连不上会很快跳过，不会编造出处。
 - 若所有公开来源都连不上，仍会改用模型自己的知识整理路径，并在界面上说明没有外部出处。
+- 整理学习路径时改成分段进行（先大纲，再逐步写讲解），网络中断会自动重试几次。若仍连不上，会用中文说明原因；若设置里还是 OpenAI 的地址，会提示国内通常连不上，请改成 DeepSeek（`https://api.deepseek.com`，模型 `deepseek-flash`）。
+- 离开枢纽页面、回到列表，或暂时关掉应用后，再打开未完成的枢纽会从已保存的大纲或部分步骤继续整理，不会一直停在「正在整理学习路径」却没有按钮。若无法自动继续，会显示「继续」或「重试」。
 
 本仓库的构建环境不在中国大陆，上面的国内可达性是依据这些站点的常规访问情况，以及接口在构建环境中可以正常返回真实词条；**尚未在大陆真机上实测**。
 

@@ -1,5 +1,12 @@
 export type HubStatus = "retrieving" | "building" | "ready" | "error";
 
+export type BuildStage = "retrieving" | "outlining" | "writing";
+
+export interface OutlineItem {
+  title: string;
+  goal: string;
+}
+
 export type CheckType = "single" | "short" | "fill";
 
 export interface SourceRef {
@@ -58,6 +65,10 @@ export interface Hub {
   sources: SourceRef[];
   modules: LessonModule[];
   progress: HubProgress;
+  /** Persisted so a killed app can resume instead of looking stuck. */
+  buildStage?: BuildStage;
+  buildDetail?: string;
+  outline?: OutlineItem[];
 }
 
 export interface Note {
@@ -264,7 +275,6 @@ export function parseCurriculum(raw: unknown, topic: string, catalog: SourceRef[
     if (!body || !check) return;
     const cited = Array.isArray(row.sources) ? (row.sources as Array<{ title?: string; url?: string }>) : [];
     modules.push({
-      id: `tmp_${index}`,
       order: modules.length,
       title: moduleTitle,
       goal,
@@ -286,4 +296,110 @@ export function masteryLabel(mastery: number, completed: number, moduleCount: nu
   if (completed >= moduleCount) return "路径已走完，建议针对薄弱点再练";
   if (completed === 0) return "尚未开始";
   return `已完成 ${completed}/${moduleCount} 步`;
+}
+
+
+export function parseOutline(raw: unknown, topic: string): { title: string; summary: string; items: OutlineItem[] } {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const title = asText(data.title) || asText(data.name) || topic.trim();
+  const summary = asText(data.summary) || asText(data.intro) || `围绕「${topic}」由易到难的学习路径。`;
+  const list = Array.isArray(data.modules)
+    ? data.modules
+    : Array.isArray(data.lessons)
+      ? data.lessons
+      : Array.isArray(data.items)
+        ? data.items
+        : Array.isArray(raw)
+          ? raw
+          : [];
+  const items: OutlineItem[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const moduleTitle = asText(row.title);
+    const goal = asText(row.goal) || asText(row.objective) || asText(row.learn);
+    if (!moduleTitle || !goal) continue;
+    items.push({ title: moduleTitle, goal });
+  }
+  if (items.length < 4) {
+    throw new Error("模型返回的学习大纲过短或格式无法解析，请重试。");
+  }
+  return { title, summary, items: items.slice(0, 16) };
+}
+
+const MIN_BODY_CHARS = 120;
+
+export function parseWrittenModules(
+  raw: unknown,
+  expected: OutlineItem[],
+  catalog: SourceRef[] = [],
+): Array<Omit<LessonModule, "id">> {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const list = Array.isArray(data.modules)
+    ? data.modules
+    : Array.isArray(data.lessons)
+      ? data.lessons
+      : Array.isArray(raw)
+        ? raw
+        : [];
+  const written: Array<Omit<LessonModule, "id">> = [];
+  for (let index = 0; index < expected.length; index += 1) {
+    const item = expected[index];
+    const byIndex = list[index] && typeof list[index] === "object" ? (list[index] as Record<string, unknown>) : undefined;
+    const byTitle = list.find((candidate) => {
+      return candidate && typeof candidate === "object" && asText((candidate as Record<string, unknown>).title) === item.title;
+    }) as Record<string, unknown> | undefined;
+    const row = byIndex ?? byTitle;
+    const body = row ? asText(row.body) || asText(row.content) || asText(row.explanation) : "";
+    const check = row ? parseCheck(row.check ?? row.quiz) : null;
+    if (!row || !body || body.length < MIN_BODY_CHARS || !check) break;
+    const cited = Array.isArray(row.sources) ? (row.sources as Array<{ title?: string; url?: string }>) : [];
+    written.push({
+      order: index,
+      title: asText(row.title) || item.title,
+      goal: asText(row.goal) || item.goal,
+      body,
+      check,
+      sources: bindModuleSources(cited, catalog),
+    });
+  }
+  if (!written.length) {
+    throw new Error("模型没有写出可用的步骤讲解，请重试。");
+  }
+  return written;
+}
+
+export function buildStatusLabel(
+  hub: Pick<Hub, "status" | "buildStage" | "buildDetail">,
+  inFlight: boolean,
+): string {
+  if (hub.status === "error") return "整理失败，可打开后重试";
+  if (!inFlight && (hub.status === "retrieving" || hub.status === "building")) {
+    return "未完成，点开后会继续整理";
+  }
+  if (hub.buildDetail) return hub.buildDetail;
+  if (hub.buildStage === "retrieving" || hub.status === "retrieving") return "正在检索公开资料";
+  if (hub.buildStage === "outlining") return "正在整理大纲";
+  if (hub.buildStage === "writing") return "正在写步骤讲解";
+  return "正在整理学习路径";
+}
+
+export type HubResumePlan = "resume" | "retry" | "idle";
+
+/**
+ * If a hub is retrieving/building but no JS build is in flight (left the page or
+ * the app was killed), the UI must resume or offer 继续/重试 — never stay stuck
+ * with only a spinner and no button.
+ */
+export function planHubResume(hub: Pick<Hub, "status">, inFlight: boolean): HubResumePlan {
+  if (hub.status === "ready") return "idle";
+  if (hub.status === "error") return "retry";
+  if (hub.status === "retrieving" || hub.status === "building") {
+    return inFlight ? "idle" : "resume";
+  }
+  return "idle";
+}
+
+export function hasMainlandSources(sources: SourceRef[]): boolean {
+  return sources.some((item) => item.provider === "baidu_baike" || item.provider === "youdao");
 }

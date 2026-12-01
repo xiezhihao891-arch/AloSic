@@ -1,6 +1,7 @@
 import { PROVIDERS, type ProviderPreset, type SettingsPublic } from "@shared/types";
 import { idbGet, idbSet } from "./idb";
 import { appFetch } from "./http";
+import { isTransientNetworkError, mapAiNetworkError, runWithRetries } from "@shared/aiNetwork";
 
 export interface SettingsRecord {
   preset: ProviderPreset;
@@ -103,7 +104,7 @@ export async function chatCompletions(
 ): Promise<string> {
   const { baseUrl, apiKey, model } = await requireAiConfig();
   const url = `${baseUrl}/chat/completions`;
-  const timeoutMs = options.timeoutMs ?? 120_000;
+  const timeoutMs = options.timeoutMs ?? 60_000;
   const requestInit = {
     method: "POST",
     headers: {
@@ -119,21 +120,16 @@ export async function chatCompletions(
   let response: { ok: boolean; status: number };
   let raw: string;
   try {
-    const result = await appFetch(url, { ...requestInit, timeoutMs });
+    const result = await runWithRetries(
+      () => appFetch(url, { ...requestInit, timeoutMs }),
+      { retries: 2, backoffMs: 800, isRetryable: isTransientNetworkError },
+    );
     response = result;
     raw = result.body;
   } catch (error) {
-    if ((error as Error).name === "AbortError") {
-      throw new AiRequestError("模型请求超时，请稍后重试。", 504);
-    }
-    const message = (error as Error).message || String(error);
-    if (/failed to fetch|networkerror|cors|load failed/i.test(message)) {
-      throw new AiRequestError(
-        "无法连接模型服务。若你在浏览器里调试，部分服务商不允许网页跨域访问，请改用已安装的 AloSic 应用（应用内走系统网络，不受浏览器跨域限制）。也请检查 Base URL 与网络。",
-        502,
-      );
-    }
-    throw new AiRequestError(`无法连接模型服务：${message}`, 502);
+    const mapped = mapAiNetworkError(error, baseUrl);
+    const status = (error as Error).name === "AbortError" ? 504 : 502;
+    throw new AiRequestError(mapped, status);
   }
 
   if (!response.ok) {

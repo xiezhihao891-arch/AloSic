@@ -1,8 +1,8 @@
-import type { SourceRef } from "@shared/learn";
+import { hasMainlandSources, type SourceRef } from "@shared/learn";
 import { buildRetrievalNote, isTimeoutLike, parseBaiduLemmaCard, parseYoudaoJson } from "@shared/retrieveParse";
 import { appFetchJsonLimited } from "./http";
 
-const UA = "AloSic/0.4.1 (https://github.com/xiezhihao891-arch/AloSic; exploratory learning app)";
+const UA = "AloSic/0.4.2 (https://github.com/xiezhihao891-arch/AloSic; exploratory learning app)";
 const headers = { Accept: "application/json", "User-Agent": UA };
 const REQUEST_MS = 8_000;
 
@@ -89,7 +89,7 @@ async function searchWikidata(topic: string, language: "zh" | "en"): Promise<Sou
         provider: "wikidata" as const,
       };
     })
-    .filter((row): row is SourceRef => row !== null);
+    .filter((row): row is NonNullable<typeof row> => row !== null);
 }
 
 export interface RetrievalResult {
@@ -134,19 +134,23 @@ export async function retrieveTopic(topic: string): Promise<RetrievalResult> {
     }),
   ]);
 
-  const wikiLang: "zh" | "en" = hasHan(trimmed) ? "zh" : "en";
-  await Promise.all([
-    attempt(`wikipedia:${wikiLang}`, tried, failures, async () => {
-      const hits = await searchWiki(wikiLang, trimmed, 2);
-      const pages = await Promise.all(hits.slice(0, 2).map((hit) => extractWiki(wikiLang, hit.title)));
-      for (const page of pages) push(page);
-    }),
-    attempt("wikidata", tried, failures, async () => {
-      const language = hasHan(trimmed) ? "zh" : "en";
-      const items = await searchWikidata(trimmed, language);
-      if (items[0]) push(items[0]);
-    }),
-  ]);
+  // If a mainland-reachable source already succeeded, do not wait on Wikipedia
+  // or Wikidata — they often hang or abort on networks in China.
+  if (!hasMainlandSources(sources)) {
+    const wikiLang: "zh" | "en" = hasHan(trimmed) ? "zh" : "en";
+    await Promise.all([
+      attempt(`wikipedia:${wikiLang}`, tried, failures, async () => {
+        const hits = await searchWiki(wikiLang, trimmed, 2);
+        const pages = await Promise.all(hits.slice(0, 2).map((hit) => extractWiki(wikiLang, hit.title)));
+        for (const page of pages) push(page);
+      }),
+      attempt("wikidata", tried, failures, async () => {
+        const language = hasHan(trimmed) ? "zh" : "en";
+        const items = await searchWikidata(trimmed, language);
+        if (items[0]) push(items[0]);
+      }),
+    ]);
+  }
 
   return {
     sources,

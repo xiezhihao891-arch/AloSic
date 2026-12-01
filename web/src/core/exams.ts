@@ -48,7 +48,7 @@ ${outline}
 要求 8 到 10 题，至少 4 道 single，2 道 short。single 必须有 4 个 options 和唯一 answer。中文出题。`,
       },
     ],
-    { temperature: 0.4, timeoutMs: 180_000 },
+    { temperature: 0.4, timeoutMs: 75_000 },
   );
   const parsed = parseJsonFromModel<{ questions?: unknown[] }>(content);
   const questions: ExamQuestion[] = [];
