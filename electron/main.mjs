@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from "electro
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { nativeRequest } from "./doh.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, "../web/dist");
@@ -95,14 +96,22 @@ ipcMain.handle("alosic:fetch", async (_event, payload) => {
   const timeoutMs = Number(payload.timeoutMs) > 0 ? Number(payload.timeoutMs) : 120_000;
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(parsed.toString(), {
-      method: typeof payload.method === "string" ? payload.method : "GET",
-      headers,
-      body: typeof payload.body === "string" ? payload.body : undefined,
-      signal: controller.signal,
-    });
-    const body = await response.text();
-    return { ok: response.ok, status: response.status, body };
+    const result = await Promise.race([
+      nativeRequest(parsed.toString(), {
+        method: typeof payload.method === "string" ? payload.method : "GET",
+        headers,
+        body: typeof payload.body === "string" ? payload.body : undefined,
+        timeoutMs,
+      }),
+      new Promise((_, reject) => {
+        controller.signal.addEventListener("abort", () => {
+          const error = new Error("请求超时，请稍后重试。");
+          error.name = "AbortError";
+          reject(error);
+        });
+      }),
+    ]);
+    return result;
   } catch (error) {
     if (error?.name === "AbortError") {
       return { ok: false, status: 504, body: "模型请求超时，请稍后重试。", aborted: true };

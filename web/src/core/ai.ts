@@ -122,7 +122,7 @@ export async function chatCompletions(
   try {
     const result = await runWithRetries(
       () => appFetch(url, { ...requestInit, timeoutMs }),
-      { retries: 2, backoffMs: 800, isRetryable: isTransientNetworkError },
+      { retries: 3, backoffMs: 800, isRetryable: isTransientNetworkError },
     );
     response = result;
     raw = result.body;

@@ -1,7 +1,39 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
+
 export interface AppFetchResult {
   ok: boolean;
   status: number;
   body: string;
+}
+
+interface NativeFetchResult {
+  ok: boolean;
+  status: number;
+  body: string;
+  aborted?: boolean;
+  network?: boolean;
+}
+
+const AlosicHttp = registerPlugin<{
+  fetch: (options: {
+    url: string;
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+    timeoutMs?: number;
+  }) => Promise<NativeFetchResult>;
+}>("AlosicHttp");
+
+function throwIfNativeFailed(result: NativeFetchResult): AppFetchResult {
+  if (result.aborted) {
+    const error = new Error("请求超时，请稍后重试。");
+    error.name = "AbortError";
+    throw error;
+  }
+  if (result.network) {
+    throw new Error(result.body || "network error");
+  }
+  return { ok: result.ok, status: result.status, body: result.body };
 }
 
 export async function appFetch(
@@ -13,21 +45,29 @@ export async function appFetch(
   const headers = init.headers ?? {};
   const native = typeof window !== "undefined" ? window.alosicNative : undefined;
   if (native?.fetch) {
-    const result = await native.fetch(url, {
-      method,
-      headers,
-      body: init.body,
-      timeoutMs,
-    });
-    if (result.aborted) {
-      const error = new Error("请求超时，请稍后重试。");
-      error.name = "AbortError";
-      throw error;
-    }
-    if (result.network) {
-      throw new Error(result.body || "network error");
-    }
-    return { ok: result.ok, status: result.status, body: result.body };
+    return throwIfNativeFailed(
+      await native.fetch(url, {
+        method,
+        headers,
+        body: init.body,
+        timeoutMs,
+      }),
+    );
+  }
+
+  // Android WebView / CapacitorHttp cannot set SNI when connecting by IP.
+  // The native OkHttp plugin resolves via Ali/Tencent DoH and keeps the
+  // original hostname for TLS verification.
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
+    return throwIfNativeFailed(
+      await AlosicHttp.fetch({
+        url,
+        method,
+        headers,
+        body: init.body,
+        timeoutMs,
+      }),
+    );
   }
 
   const controller = new AbortController();
