@@ -1,0 +1,23 @@
+node_modules/
+dist/
+web/dist/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+data/
+.alosic/
+uploads/
+*.log
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/
+.cache/
+*.local
+
+# Tesseract language packs (downloaded at first OCR into the data dir)
+*.traineddata
+*.traineddata.gz
+tessdata/
