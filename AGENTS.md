@@ -4,7 +4,7 @@ Instructions for coding agents (including Codex) working in the AloSic repositor
 
 ## What this is
 
-AloSic is a local-first exploratory learning app. The user pastes their own OpenAI-compatible API key in Settings, then creates many「学习枢纽」(hubs) from a topic. The app retrieves public sources (Wikipedia / Wikidata), asks the model to organize an easy-to-hard curriculum, and guides the learner one step at a time. It also writes progress-based practice exams, stores notes from selected sentences, and has a dedicated 解答问题 (Ask) area scoped to a chosen hub.
+AloSic is a local-first exploratory learning app. The user pastes their own OpenAI-compatible API key in Settings, then creates many「学习枢纽」(hubs) from a topic. The app retrieves public sources (Baidu Baike and Youdao first; Wikipedia / Wikidata when reachable), asks the model to organize an easy-to-hard curriculum, and guides the learner one step at a time. It also writes progress-based practice exams, stores notes from selected sentences, and has a dedicated 解答问题 (Ask) area scoped to a chosen hub.
 
 The name, black-and-white typographic UI, and white calligraphic-α icon stay the same. This is no longer a question-bank / paper-upload product; do not bring that UI back as the main information architecture.
 
@@ -24,7 +24,7 @@ The Express server in `server/` is unused legacy. Packaged apps must not require
 ## Layout
 
 - `shared/learn.ts` — hub / module / note / exam types, curriculum parse, source binding, progress, objective grading (tested)
-- `web/src/core/` — IndexedDB, settings, HTTP (Electron main-process / Capacitor `fetch`), Wikipedia+Wikidata retrieval, hub builder, exams, notes, ask
+- `web/src/core/` — IndexedDB, settings, HTTP (Electron main-process / Capacitor `fetch`), retrieval (Baidu Baike, Youdao, Wikipedia/Wikidata fallback), hub builder, exams, notes, ask
 - `web/src/pages/` — Hubs, lesson, Exams, Notes, Ask (解答问题), Settings
 - `web/src/components/NoteTools.tsx` — small floating notes dock; save the current text selection
 - `electron/` — desktop shell, `alosic://` protocol, CORS-free `alosicNative.fetch`
@@ -38,7 +38,7 @@ The Express server in `server/` is unused legacy. Packaged apps must not require
 - Do not ask anyone to paste an API key into chat. The Settings UI is the only place a key should be entered. The page may show `已保存 · 末四位`, never the full key.
 - Desktop AI and retrieval requests go through the Electron main process. Android uses CapacitorHttp / `fetch` so calls are not blocked by WebView CORS.
 - Do not add a required custom server or a second API key for search. Retrieval must use public sources the packaged app can fetch itself.
-- Do not invent citations. Only attach source titles and URLs that were actually retrieved. If retrieval fails, still allow a model-built path and say so in the UI.
+- Do not invent citations. Only attach source titles and URLs that were actually retrieved. Prefer sources typically reachable in mainland China without a second API key (currently Baidu Baike lemma card and Youdao dictionary). Keep Wikipedia/Wikidata as a short-timeout fallback. If a source cannot be reached, skip it quickly and say so; still allow a model-built path.
 - Never commit `android/keystore.properties`, `*.jks`, `*.keystore`, or `android/local.properties`. Use `android/keystore.properties.example` (empty placeholders only).
 
 ## Product rules

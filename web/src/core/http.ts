@@ -52,3 +52,31 @@ export async function appFetchJson<T>(url: string, init?: Parameters<typeof appF
   }
   return JSON.parse(result.body) as T;
 }
+
+export async function appFetchLimited(
+  url: string,
+  init: Parameters<typeof appFetch>[1] = {},
+): Promise<AppFetchResult> {
+  const timeoutMs = init.timeoutMs ?? 8_000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error("请求超时，请稍后重试。");
+      error.name = "AbortError";
+      reject(error);
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([appFetch(url, { ...init, timeoutMs }), timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function appFetchJsonLimited<T>(url: string, init?: Parameters<typeof appFetch>[1]): Promise<T> {
+  const result = await appFetchLimited(url, init);
+  if (!result.ok) {
+    throw new Error(`请求失败（${result.status}）`);
+  }
+  return JSON.parse(result.body) as T;
+}

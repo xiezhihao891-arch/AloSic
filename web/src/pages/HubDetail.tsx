@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Exam, Hub } from "@shared/learn";
 import { canOpenModule, masteryLabel } from "@shared/learn";
+import { SOURCE_PROVIDER_LABEL } from "@shared/retrieveParse";
 import { formatTime } from "../api";
 import { buildHub, deleteHub, getHub, refreshMastery } from "../core/hubs";
 import { generateExam, listExams } from "../core/exams";
@@ -134,7 +135,7 @@ export default function HubDetail() {
                     <a href={source.url} target="_blank" rel="noreferrer">
                       {source.title}
                     </a>
-                    <span className="muted"> · {source.provider}</span>
+                    <span className="muted"> · {SOURCE_PROVIDER_LABEL[source.provider] ?? source.provider}</span>
                   </li>
                 ))}
               </ul>

@@ -12,7 +12,7 @@ export interface SettingsRecord {
 const emptySettings = (): SettingsRecord => ({
   preset: "deepseek",
   baseUrl: "https://api.deepseek.com",
-  model: "deepseek-chat",
+  model: "deepseek-flash",
   apiKey: "",
 });
 

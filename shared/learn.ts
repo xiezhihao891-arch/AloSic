@@ -7,7 +7,7 @@ export interface SourceRef {
   url: string;
   snippet: string;
   lang?: string;
-  provider: "wikipedia" | "wikidata";
+  provider: "baidu_baike" | "youdao" | "wikipedia" | "wikidata";
 }
 
 export interface LessonCheck {

@@ -66,7 +66,7 @@ export default function Hubs() {
             }}
           />
         </label>
-        <p className="muted small">只要给一个主题。应用会先检索维基百科等公开资料，再用你连接的模型整理成由易到难的路径，一次只走一步。</p>
+        <p className="muted small">只要给一个主题。应用会先检索百度百科、有道词典等公开资料（维基百科若可访问也会用），再用你连接的模型整理成由易到难的路径，一次只走一步。</p>
         <div className="row">
           <button className="btn" disabled={busy || !topic.trim()} onClick={() => void create()}>
             {busy ? "正在检索并整理…" : "建立枢纽"}
