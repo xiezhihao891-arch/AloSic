@@ -18,7 +18,9 @@ AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word �
 
 1. 用手机自带的浏览器打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.2.0.apk`** 下载。
+2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.2.0.apk`** 下载。  
+   也可以直接用这个已验证可打开的文件链接：  
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.2.0/AloSic-0.2.0.apk
 3. 下载完成后点开这个文件。如果系统提示「禁止安装未知来源的应用」或「不信任此来源」：
    - 打开手机 **设置 → 安全 / 应用管理 / 应用权限**（不同品牌名称略有不同）
    - 允许当前使用的浏览器或「文件管理」**安装未知来源的应用**
