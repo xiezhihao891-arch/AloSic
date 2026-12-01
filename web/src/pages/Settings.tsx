@@ -103,7 +103,7 @@ export default function Settings() {
           />
         </label>
         <p className="muted small">
-          密钥只保存在这台设备的本地数据库里，页面不会再次显示完整密钥。留空并保存表示保留原来的密钥。请不要把密钥发给任何人，也不要写进代码后提交到 Git。
+          密钥只保存在这台设备的本地数据库里，页面不会再次显示完整密钥，只会提示「已保存 · 末四位」。留空并保存表示保留原来的密钥。建立枢纽、出题和解答问题都需要先填好密钥。请不要把密钥发给任何人，也不要写进代码后提交到 Git。
         </p>
         <button className="btn" disabled={busy} onClick={() => void save()}>
           保存设置

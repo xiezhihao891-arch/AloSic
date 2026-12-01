@@ -1,7 +1,7 @@
 const DB_NAME = "alosic";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
-export type StoreName = "kv" | "papers" | "attempts" | "wrongbook" | "files";
+export type StoreName = "kv" | "papers" | "attempts" | "wrongbook" | "files" | "hubs" | "notes" | "exams" | "threads";
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -13,6 +13,10 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("attempts")) db.createObjectStore("attempts", { keyPath: "id" });
       if (!db.objectStoreNames.contains("wrongbook")) db.createObjectStore("wrongbook", { keyPath: "id" });
       if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+      if (!db.objectStoreNames.contains("hubs")) db.createObjectStore("hubs", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("notes")) db.createObjectStore("notes", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("exams")) db.createObjectStore("exams", { keyPath: "id" });
+      if (!db.objectStoreNames.contains("threads")) db.createObjectStore("threads", { keyPath: "id" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("无法打开本地数据库"));
@@ -29,8 +33,7 @@ function req<T>(request: IDBRequest<T>): Promise<T> {
 export async function idbGet<T>(store: StoreName, key: IDBValidKey): Promise<T | undefined> {
   const db = await openDb();
   try {
-    const value = await req<T | undefined>(db.transaction(store, "readonly").objectStore(store).get(key));
-    return value;
+    return await req<T | undefined>(db.transaction(store, "readonly").objectStore(store).get(key));
   } finally {
     db.close();
   }

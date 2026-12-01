@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
 const links = [
-  { to: "/", label: "题库", en: "Papers", end: true },
-  { to: "/practice", label: "练习", en: "Practice" },
-  { to: "/wrongbook", label: "错题", en: "Mistakes" },
+  { to: "/", label: "枢纽", en: "Hubs", end: true },
+  { to: "/exams", label: "考试", en: "Exams" },
+  { to: "/notes", label: "笔记", en: "Notes" },
+  { to: "/ask", label: "问答", en: "Ask" },
   { to: "/settings", label: "设置", en: "Settings" },
 ];
 
@@ -17,7 +18,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <img className="mark" src="/icons/alpha-mark.svg" width={28} height={28} alt="" />
             <strong>AloSic</strong>
           </div>
-          <span>Local exam studio</span>
+          <span>Guided learning</span>
         </div>
         <nav className="menu">
           {links.map((link) => (
@@ -37,7 +38,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <span>LOCAL</span>
       </header>
       <main className="main">{children}</main>
-      <nav className="tabbar">
+      <nav className="tabbar tabbar-5">
         {links.map((link) => (
           <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? "active" : "")}>
             <span>{link.label}</span>

@@ -4,11 +4,11 @@
 
 # AloSic
 
-AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word 或图片）做成可以在线练习的题库，支持错题本、听力、作文评分，也可以用你自己的 AI 密钥生成答案或相似卷。
+AloSic 是一个装在自己设备上的探索式学习软件：只要连好你自己的 AI，就可以为任意主题建立许多「学习枢纽」。应用会先检索这个领域的公开资料，再整理成由易到难的路径，一步一步带你学，直到比较熟练。还可以按学习进度出题考试、在学习时把句子存进笔记，并在「解答问题」专区针对某个枢纽提问。
 
 软件图标是**白底、中间一个花体的希腊字母 α**（不是普通印刷体）。安装后，手机或电脑桌面上看到这个图标就是 AloSic。
 
-数据和图标、API 密钥都只存在你自己的手机或电脑里，不会上传到作者的服务器，也不会写进 Git 仓库。
+数据、笔记和 API 密钥都只存在你自己的手机或电脑里，不会上传到作者的服务器，也不会写进 Git 仓库。
 
 ---
 
@@ -18,17 +18,17 @@ AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word �
 
 1. 用手机自带的浏览器打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.2.0.apk`** 下载。  
-   也可以直接用这个已验证可打开的文件链接：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.2.0/AloSic-0.2.0.apk
+2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.4.0.apk`** 下载。  
+   也可以直接用这个文件链接：  
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.0/AloSic-0.4.0.apk
 3. 下载完成后点开这个文件。如果系统提示「禁止安装未知来源的应用」或「不信任此来源」：
    - 打开手机 **设置 → 安全 / 应用管理 / 应用权限**（不同品牌名称略有不同）
    - 允许当前使用的浏览器或「文件管理」**安装未知来源的应用**
    - 再回到刚才的安装包，点安装
 4. 安装完成后，桌面上会出现白底花体 α 的 **AloSic** 图标。点开即可使用，不需要再开网页，也不需要电脑一直开着。
-5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台手机上，页面不会再次显示完整密钥。
+5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台手机上，页面不会再次显示完整密钥，只会提示「已保存 · 末四位」。
 
-这是自己签名的安装包，用于侧载，还没有上架 Google Play 或国内应用商店。系统可能会多问一次「是否仍要安装」，看清是 AloSic 后再继续即可。
+这是自己签名的安装包，用于侧载，还没有上架 Google Play 或国内应用商店。系统可能会多问一次「是否仍要安装」，看清是 AloSic 后再继续即可。需要 Android 8.0 或更新系统。
 
 ### 在 Windows 电脑上安装
 
@@ -36,48 +36,39 @@ AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word �
 
 1. 打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.3.0-windows-x64.exe`**。  
-   直接链接（已验证可打开）：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.3.0/AloSic-Setup-0.3.0-windows-x64.exe
+2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.4.0-windows-x64.exe`**。  
+   直接链接：  
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.0/AloSic-Setup-0.4.0-windows-x64.exe
 3. 双击安装包。如果弹出「Windows 已保护你的电脑」或 SmartScreen 提示：点 **更多信息**，再点 **仍要运行**。看清名称是 AloSic 后再继续。这是自己打包的安装包，还没有购买 Windows 代码签名证书，系统常会多问一次。
-4. 安装不需要管理员权限，默认会装到当前用户目录，并在桌面和开始菜单创建白底花体 α 的 **AloSic** 快捷方式。装完后点开即可使用。
+4. 安装不需要管理员权限，默认会装到当前用户目录，并在桌面和开始菜单创建白底花体 α 的 **AloSic** 快捷方式。
 5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台电脑上。
 
-如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.3.0-windows-x64.zip`**  
-https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.3.0/AloSic-0.3.0-windows-x64.zip  
+如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.4.0-windows-x64.zip`**  
+https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.0/AloSic-0.4.0-windows-x64.zip  
 解压后保留整个文件夹，双击其中的 **AloSic.exe**。不要只单独拷走这一个 exe。
-
-Android 安装包没有在这一版里重新打包，仍使用 [v0.2.0 的 APK](https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.2.0/AloSic-0.2.0.apk)，也放在最新 Release 的 Assets 里，文件名同样是 `AloSic-0.2.0.apk`。
 
 ---
 
 ## 它能做什么
 
-- 上传试卷：PDF、`.docx`、常见图片，或直接粘贴文字
-- 先校对提取出的文字，再切成题目（按规则切题，或用已连接的模型切题）
-- 答案可由你上传 / 粘贴，也可让模型生成参考答案
-- 在线逐题练习或整卷考试，可选计时
-- 客观题自动判分；简答题可在交卷时让模型辅助判断
-- 语文作文、英语作文可进行 AI 辅助评分（**不是**高考、会考或 CET 官方分数）
-- 英语听力：上传 mp3 / wav / m4a，练习时可设置播放次数
-- 错题本：答错或标为「不确定」的题目可按科目筛选、重练、标记已掌握
-- 相似卷：按原卷结构让模型生成一套新题，保存后即可练习
-
-科目标签由你自己填写，例如：数学、英语、语文、化学、药学。
+- **学习枢纽**：只要给一个学习主题就可以建立枢纽。应用会检索维基百科、Wikidata 等公开资料，再用你连接的模型整理成由易到难的路径。一次只走一步，通过一个小检查后再进入下一步。可以随时复习已经学过的步骤。
+- **直到比较熟练**：会记录当前进度、已完成的步骤和薄弱点。这里的「精通」是应用内的练习评估，不是证书或官方认定。
+- **按进度考试**：可在枢纽里，或在「考试」页，让模型根据你已经学过的内容和薄弱点出题。客观题自动判分，简答题由模型点评。分数只是练习参考，不是官方考试成绩。
+- **笔记**：学习或阅读解答时，右下角有一个小的「笔记」浮窗。在正文里长按（手机）或拖选（电脑）需要的句子，再点「将选中内容存入笔记」。笔记页可按枢纽查看、编辑和删除。
+- **解答问题**：在「问答」专区先指定一个学习枢纽，再提问。模型只会结合该枢纽的主题、学习路径、进度和笔记来回答。回答里的句子同样可以选中后存入笔记。
 
 ### 使用时请注意
 
-- 扫描件、手写、模糊照片的识别会不准，请务必自己校对。第一次识别需要联网，下载中英文语言包到本机。
-- 复杂排版或公式图，建议用 AI 切题后再手改。
-- Word 里如果题目只存在于图片中，需要另外上传图片。
-- 作文分和相似卷的质量取决于你连接的模型，只供练习参考。
-- 没有云同步：换手机或卸载应用后，本地题库不会自动跟着走。
+- 建立枢纽、出题和提问都需要先在设置里填好你自己的 API 密钥，并且设备能访问模型服务。检索公开资料也需要网络。
+- 如果公开资料检索失败，应用仍会尝试只用模型整理路径，并在界面上说明；不会编造不存在的出处链接。
+- 扫描式的「检索」目前主要使用维基百科和 Wikidata，不是付费搜索引擎。偏门主题可能资料较少。
+- 没有云同步：换设备或卸载应用后，本地枢纽和笔记不会自动跟着走。
 
 ---
 
 ## 从源码运行（可选，给开发者或用 Codex 继续改）
 
-普通使用请直接下载上面的 Android 安装包或 Windows 安装包，不必看这一节。
+普通使用请直接下载上面的 Android 或 Windows 安装包，不必看这一节。
 
 需要 Node.js 20 或更高版本。
 
@@ -88,22 +79,17 @@ npm install
 npm run dev
 ```
 
-浏览器打开 <http://127.0.0.1:5173>。现在的开发预览已经是纯前端：试卷、密钥和听力都保存在浏览器本机数据库里，不必再开一个 Node 服务器。想自己打包 Android 安装包，需要本机安装 JDK 与 Android SDK，然后：
+浏览器打开 <http://127.0.0.1:5173>。枢纽、笔记和密钥都保存在浏览器本机数据库里。部分模型服务在网页里可能遇到跨域限制，请改用已安装的应用。想自己打包安装包：
 
 ```bash
-# 先按 android/keystore.properties.example 在本地创建 gitignore 的 keystore.properties
+# Android：先按 android/keystore.properties.example 在本地创建 gitignore 的 keystore.properties
 # 不要把密码或 .keystore 文件提交到 Git
 export ANDROID_SDK_ROOT=/path/to/android-sdk
 npm run build:apk
-```
 
-在 Linux 上打包 Windows 安装包（需要 64 位 Wine 以写入图标，以及系统里的 `makensis`）：
-
-```bash
+# Windows（在 Linux 上交叉打包，需要 64 位 Wine 和 makensis）
 npm run build:win
 ```
-
-产物在 `dist-app/`，不要把安装包、`.exe` 或密钥提交到 Git。
 
 测试：
 
@@ -121,11 +107,15 @@ npm test
 
 ![桌面图标示意](docs/launcher-homescreen.png)
 
-![题库](docs/papers.png)
+![学习枢纽](docs/hubs.png)
 
-![上传与校对](docs/upload.png)
+![学习步骤与笔记浮窗](docs/lesson-mobile.png)
 
-![练习](docs/practice.png)
+![解答问题](docs/ask.png)
+
+![按进度考试](docs/exam.png)
+
+![笔记](docs/notes.png)
 
 ![设置](docs/settings.png)
 

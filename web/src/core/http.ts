@@ -1,0 +1,54 @@
+export interface AppFetchResult {
+  ok: boolean;
+  status: number;
+  body: string;
+}
+
+export async function appFetch(
+  url: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string; timeoutMs?: number } = {},
+): Promise<AppFetchResult> {
+  const timeoutMs = init.timeoutMs ?? 30_000;
+  const method = init.method ?? "GET";
+  const headers = init.headers ?? {};
+  const native = typeof window !== "undefined" ? window.alosicNative : undefined;
+  if (native?.fetch) {
+    const result = await native.fetch(url, {
+      method,
+      headers,
+      body: init.body,
+      timeoutMs,
+    });
+    if (result.aborted) {
+      const error = new Error("请求超时，请稍后重试。");
+      error.name = "AbortError";
+      throw error;
+    }
+    if (result.network) {
+      throw new Error(result.body || "network error");
+    }
+    return { ok: result.ok, status: result.status, body: result.body };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: init.body,
+      signal: controller.signal,
+    });
+    return { ok: response.ok, status: response.status, body: await response.text() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function appFetchJson<T>(url: string, init?: Parameters<typeof appFetch>[1]): Promise<T> {
+  const result = await appFetch(url, init);
+  if (!result.ok) {
+    throw new Error(`请求失败（${result.status}）`);
+  }
+  return JSON.parse(result.body) as T;
+}

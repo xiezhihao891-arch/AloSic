@@ -1,8 +1,8 @@
 {
   "name": "alosic",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "AloSic — 本地开源在线题库：上传试卷、在线练习、错题本、AI 相似卷与作文评分（自带 API key）",
+  "description": "AloSic — 本地探索式学习：建立学习枢纽、检索公开资料、由易到难自学、按进度考试、笔记与解答问题（自带 API key）",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -53,6 +53,7 @@
     "concurrently": "^9.1.0",
     "electron": "^33.4.11",
     "electron-builder": "^26.0.12",
+    "puppeteer-core": "^24.10.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",

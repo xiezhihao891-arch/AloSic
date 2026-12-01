@@ -1,7 +1,7 @@
 {
   "name": "AloSic",
   "short_name": "AloSic",
-  "description": "本地开源在线题库",
+  "description": "本地探索式学习",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

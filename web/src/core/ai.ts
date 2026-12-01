@@ -1,5 +1,6 @@
 import { PROVIDERS, type ProviderPreset, type SettingsPublic } from "@shared/types";
 import { idbGet, idbSet } from "./idb";
+import { appFetch } from "./http";
 
 export interface SettingsRecord {
   preset: ProviderPreset;
@@ -96,46 +97,6 @@ export interface ChatMessage {
 }
 
 
-interface PlatformFetchResult {
-  ok: boolean;
-  status: number;
-  body: string;
-}
-
-/**
- * In the packaged desktop app, API calls go through the main process so
- * model providers are not subject to browser CORS. The Android and browser
- * builds keep using window.fetch (CapacitorHttp is enabled on device).
- */
-async function platformFetch(
-  url: string,
-  init: { method: string; headers: Record<string, string>; body: string },
-  timeoutMs: number,
-): Promise<PlatformFetchResult> {
-  const native = typeof window !== "undefined" ? window.alosicNative : undefined;
-  if (native?.fetch) {
-    const result = await native.fetch(url, { ...init, timeoutMs });
-    if (result.aborted) {
-      const error = new Error("模型请求超时，请稍后重试。");
-      error.name = "AbortError";
-      throw error;
-    }
-    if (result.network) {
-      throw new Error(result.body || "network error");
-    }
-    return { ok: result.ok, status: result.status, body: result.body };
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
-    return { ok: response.ok, status: response.status, body: await response.text() };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 export async function chatCompletions(
   messages: ChatMessage[],
   options: { temperature?: number; timeoutMs?: number } = {},
@@ -158,7 +119,7 @@ export async function chatCompletions(
   let response: { ok: boolean; status: number };
   let raw: string;
   try {
-    const result = await platformFetch(url, requestInit, timeoutMs);
+    const result = await appFetch(url, { ...requestInit, timeoutMs });
     response = result;
     raw = result.body;
   } catch (error) {
