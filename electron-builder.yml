@@ -1,0 +1,31 @@
+appId: app.alosic
+productName: AloSic
+copyright: MIT
+asar: true
+directories:
+  app: desktop-stage
+  output: dist-app
+  buildResources: docs/brand
+files:
+  - electron/**/*
+  - web/dist/**/*
+  - docs/brand/alosic.ico
+  - package.json
+  - "!**/node_modules/**"
+extraMetadata:
+  main: electron/main.mjs
+  type: module
+win:
+  icon: docs/brand/alosic.ico
+  executableName: AloSic
+  artifactName: AloSic-${version}-windows-${arch}.${ext}
+  # Keep resource editing (icon / version) if the tool can run; we never sign.
+  signAndEditExecutable: false
+  target:
+    - target: dir
+      arch:
+        - x64
+electronLanguages:
+  - zh-CN
+  - zh-TW
+  - en-US

@@ -55,9 +55,10 @@ The UI is a standalone Vite + React client (IndexedDB, in-browser PDF/DOCX/OCR, 
 - `npm test`
 - `npm run build` then `npx cap sync android`
 - `npm run build:apk` — release APK (requires Android SDK, JDK, and a local `android/keystore.properties` that is gitignored)
+- `npm run build:win` — Windows x64 zip + NSIS installer (Electron). Stages a minimal app dir so production Node dependencies are not packed. Stamps the calligraphic-alpha icon with 64-bit `rcedit` under Wine, then builds the installer with the host `makensis`. Do not rely on 32-bit Wine / `rcedit-ia32`.
 
-Never commit `android/keystore.properties`, `*.jks`, `*.keystore`, or `android/local.properties`. Use `android/keystore.properties.example` (empty placeholders only). API keys live in the device IndexedDB (or, for the old server path, the OS user data dir), never in the repo.
+Never commit `android/keystore.properties`, `*.jks`, `*.keystore`, or `android/local.properties`. Use `android/keystore.properties.example` (empty placeholders only). API keys live in the device IndexedDB (or, for the old server path, the OS user data dir), never in the repo. The packaged Windows app also stores the key in IndexedDB inside the Electron profile; AI requests go through the desktop main process so they are not blocked by browser CORS.
 
-The Android application id is `app.alosic`. The launcher icon is a calligraphic α on a white background (EB Garamond italic), as adaptive + legacy mipmaps.
+The Android application id is `app.alosic`. The launcher / window icon is a calligraphic α on a white background (EB Garamond italic).
 
-Windows installers are not produced on Linux in this repo yet; do not advertise a `.exe` download until a Release asset actually exists.
+Do not advertise a `.exe` or Windows zip download until that file is a real GitHub Release asset (PE `MZ` header for executables) and the URL has been verified. Never replace or delete a working Android Release just to ship Windows files; add a new Release and keep the previous APK link valid.

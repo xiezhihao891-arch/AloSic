@@ -95,29 +95,72 @@ export interface ChatMessage {
   content: ChatContent;
 }
 
+
+interface PlatformFetchResult {
+  ok: boolean;
+  status: number;
+  body: string;
+}
+
+/**
+ * In the packaged desktop app, API calls go through the main process so
+ * model providers are not subject to browser CORS. The Android and browser
+ * builds keep using window.fetch (CapacitorHttp is enabled on device).
+ */
+async function platformFetch(
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string },
+  timeoutMs: number,
+): Promise<PlatformFetchResult> {
+  const native = typeof window !== "undefined" ? window.alosicNative : undefined;
+  if (native?.fetch) {
+    const result = await native.fetch(url, { ...init, timeoutMs });
+    if (result.aborted) {
+      const error = new Error("模型请求超时，请稍后重试。");
+      error.name = "AbortError";
+      throw error;
+    }
+    if (result.network) {
+      throw new Error(result.body || "network error");
+    }
+    return { ok: result.ok, status: result.status, body: result.body };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    return { ok: response.ok, status: response.status, body: await response.text() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function chatCompletions(
   messages: ChatMessage[],
   options: { temperature?: number; timeoutMs?: number } = {},
 ): Promise<string> {
   const { baseUrl, apiKey, model } = await requireAiConfig();
   const url = `${baseUrl}/chat/completions`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 120_000);
-  let response: Response;
+  const timeoutMs = options.timeoutMs ?? 120_000;
+  const requestInit = {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      temperature: options.temperature ?? 0.2,
+      messages,
+    }),
+  };
+  let response: { ok: boolean; status: number };
+  let raw: string;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: options.temperature ?? 0.2,
-        messages,
-      }),
-      signal: controller.signal,
-    });
+    const result = await platformFetch(url, requestInit, timeoutMs);
+    response = result;
+    raw = result.body;
   } catch (error) {
     if ((error as Error).name === "AbortError") {
       throw new AiRequestError("模型请求超时，请稍后重试。", 504);
@@ -130,11 +173,8 @@ export async function chatCompletions(
       );
     }
     throw new AiRequestError(`无法连接模型服务：${message}`, 502);
-  } finally {
-    clearTimeout(timer);
   }
 
-  const raw = await response.text();
   if (!response.ok) {
     let detail = raw.slice(0, 400);
     try {

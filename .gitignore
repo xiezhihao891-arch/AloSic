@@ -40,3 +40,6 @@ android/app/src/main/assets/public/
 # Release artifacts generated locally
 release/
 dist-app/
+
+# Electron staging and Windows build leftovers
+desktop-stage/

@@ -6,7 +6,7 @@
 
 AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word 或图片）做成可以在线练习的题库，支持错题本、听力、作文评分，也可以用你自己的 AI 密钥生成答案或相似卷。
 
-软件图标是**白底、中间一个花体的希腊字母 α**（不是普通印刷体）。安装后，手机桌面上看到这个图标就是 AloSic。
+软件图标是**白底、中间一个花体的希腊字母 α**（不是普通印刷体）。安装后，手机或电脑桌面上看到这个图标就是 AloSic。
 
 数据和图标、API 密钥都只存在你自己的手机或电脑里，不会上传到作者的服务器，也不会写进 Git 仓库。
 
@@ -32,7 +32,22 @@ AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word �
 
 ### 在 Windows 电脑上安装
 
-这一版还**没有**打出 Windows 安装包，请不要在 Releases 里找 `.exe`。如果需要在电脑上用，请暂时看下面的「从源码运行」。以后如果发布了 Windows 安装包，会放在同一个 [Releases](https://github.com/xiezhihao891-arch/AloSic/releases/latest) 页面，并在本说明里更新。
+需要 64 位的 Windows 10 或更新系统。装好后直接双击打开，不必再开浏览器，也不必安装 Node.js。
+
+1. 打开发布页：  
+   **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
+2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.3.0-windows-x64.exe`**。  
+   直接链接（已验证可打开）：  
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.3.0/AloSic-Setup-0.3.0-windows-x64.exe
+3. 双击安装包。如果弹出「Windows 已保护你的电脑」或 SmartScreen 提示：点 **更多信息**，再点 **仍要运行**。看清名称是 AloSic 后再继续。这是自己打包的安装包，还没有购买 Windows 代码签名证书，系统常会多问一次。
+4. 安装不需要管理员权限，默认会装到当前用户目录，并在桌面和开始菜单创建白底花体 α 的 **AloSic** 快捷方式。装完后点开即可使用。
+5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台电脑上。
+
+如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.3.0-windows-x64.zip`**  
+https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.3.0/AloSic-0.3.0-windows-x64.zip  
+解压后保留整个文件夹，双击其中的 **AloSic.exe**。不要只单独拷走这一个 exe。
+
+Android 安装包没有在这一版里重新打包，仍使用 [v0.2.0 的 APK](https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.2.0/AloSic-0.2.0.apk)，也放在最新 Release 的 Assets 里，文件名同样是 `AloSic-0.2.0.apk`。
 
 ---
 
@@ -62,7 +77,7 @@ AloSic 是一个装在自己设备上的题库软件：把试卷（PDF、Word �
 
 ## 从源码运行（可选，给开发者或用 Codex 继续改）
 
-普通使用请直接下载上面的 APK，不必看这一节。
+普通使用请直接下载上面的 Android 安装包或 Windows 安装包，不必看这一节。
 
 需要 Node.js 20 或更高版本。
 
@@ -81,6 +96,14 @@ npm run dev
 export ANDROID_SDK_ROOT=/path/to/android-sdk
 npm run build:apk
 ```
+
+在 Linux 上打包 Windows 安装包（需要 64 位 Wine 以写入图标，以及系统里的 `makensis`）：
+
+```bash
+npm run build:win
+```
+
+产物在 `dist-app/`，不要把安装包、`.exe` 或密钥提交到 Git。
 
 测试：
 
