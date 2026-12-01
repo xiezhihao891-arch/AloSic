@@ -1,6 +1,6 @@
 {
   "name": "alosic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "AloSic — 本地开源在线题库：上传试卷、在线练习、错题本、AI 相似卷与作文评分（自带 API key）",
   "type": "module",
@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "concurrently -n server,web -c white,gray \"npm run dev:server\" \"npm run dev:web\"",
+    "dev": "vite --config web/vite.config.ts",
     "dev:server": "tsx watch server/index.ts",
     "dev:web": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
@@ -17,21 +17,30 @@
     "typecheck": "tsc -p tsconfig.server.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "npm run build && npm start"
+    "preview": "npm run build && npm start",
+    "icons:android": "python3 scripts/generate-android-icons.py",
+    "cap:sync": "npm run build && npx cap sync android",
+    "build:apk": "npm run cap:sync && python3 scripts/generate-android-icons.py && node scripts/write-local-properties.js && cd android && ./gradlew assembleRelease",
+    "build:win": "node scripts/build-windows.js"
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@napi-rs/canvas": "^0.1.80",
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "mammoth": "^1.11.0",
     "multer": "^2.0.2",
     "pdfjs-dist": "^4.10.38",
-    "tesseract.js": "^5.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.0"
+    "react-router-dom": "^7.1.0",
+    "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/multer": "^1.4.12",

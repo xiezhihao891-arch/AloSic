@@ -21,3 +21,22 @@ test-results/
 *.traineddata
 *.traineddata.gz
 tessdata/
+
+# Native / Android build and signing (never commit secrets)
+android/local.properties
+android/keystore.properties
+android/app/build/
+android/app/.cxx/
+android/.gradle/
+android/build/
+android/captures/
+*.jks
+*.keystore
+*.keystore.bak
+
+# Capacitor copies of the web build
+android/app/src/main/assets/public/
+
+# Release artifacts generated locally
+release/
+dist-app/

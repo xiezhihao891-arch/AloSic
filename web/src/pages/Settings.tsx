@@ -53,7 +53,7 @@ export default function Settings() {
       });
       apply(saved);
       setApiKey("");
-      setMessage("已保存到本机数据目录。密钥不会出现在项目文件或 Git 仓库里。");
+      setMessage("已保存到这台设备。密钥不会出现在安装包、项目文件或 Git 仓库里。");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -103,7 +103,7 @@ export default function Settings() {
           />
         </label>
         <p className="muted small">
-          密钥只保存在本机用户数据目录，页面不会再次显示完整密钥。留空并保存表示保留原来的密钥。请不要把密钥发给任何人，也不要写进代码或 .env 后提交到 Git。
+          密钥只保存在这台设备的本地数据库里，页面不会再次显示完整密钥。留空并保存表示保留原来的密钥。请不要把密钥发给任何人，也不要写进代码后提交到 Git。
         </p>
         <button className="btn" disabled={busy} onClick={() => void save()}>
           保存设置

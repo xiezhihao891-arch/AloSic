@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Attempt, AttemptAnswer, EssayScore, Paper, Question } from "@shared/types";
 import ChemText from "../components/ChemText";
 import { api, typeLabel } from "../api";
+import { useListeningUrl } from "../hooks/useListeningUrl";
 
 export default function PracticeSession() {
   const { attemptId } = useParams();
   const navigate = useNavigate();
   const [paper, setPaper] = useState<Paper | null>(null);
+  const listeningUrl = useListeningUrl(paper?.id);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
@@ -212,7 +214,7 @@ export default function PracticeSession() {
         <div className="audio" style={{ marginBottom: 16 }}>
           <audio
             controls
-            src={`/api/papers/${paper.id}/listening`}
+            src={listeningUrl ?? undefined}
             onPlay={(event) => {
               if (remainingPlays === 0) {
                 event.currentTarget.pause();

@@ -45,3 +45,19 @@ Run from the repository root, with Node.js 20+:
 - Keep the first-version spirit: shippable features, not a large unfinished framework.
 - Prefer small, readable TypeScript modules over new dependencies.
 - Do not add real exam papers from students or teachers as fixtures.
+
+
+## Native apps
+
+The UI is a standalone Vite + React client (IndexedDB, in-browser PDF/DOCX/OCR, direct OpenAI-compatible calls). Capacitor wraps the same UI for Android. The local Express server in `server/` is optional legacy for development; the packaged app does not need it, and a phone must not depend on a computer running Node.
+
+- `npm run dev` — Vite only, http://127.0.0.1:5173
+- `npm test`
+- `npm run build` then `npx cap sync android`
+- `npm run build:apk` — release APK (requires Android SDK, JDK, and a local `android/keystore.properties` that is gitignored)
+
+Never commit `android/keystore.properties`, `*.jks`, `*.keystore`, or `android/local.properties`. Use `android/keystore.properties.example` (empty placeholders only). API keys live in the device IndexedDB (or, for the old server path, the OS user data dir), never in the repo.
+
+The Android application id is `app.alosic`. The launcher icon is a calligraphic α on a white background (EB Garamond italic), as adaptive + legacy mipmaps.
+
+Windows installers are not produced on Linux in this repo yet; do not advertise a `.exe` download until a Release asset actually exists.

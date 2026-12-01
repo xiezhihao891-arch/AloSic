@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Paper, Question, QuestionType } from "@shared/types";
 import { QUESTION_TYPES } from "@shared/types";
 import { api, typeLabel } from "../api";
+import { useListeningUrl } from "../hooks/useListeningUrl";
 
 const types = QUESTION_TYPES;
 
@@ -10,6 +11,7 @@ export default function PaperDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [paper, setPaper] = useState<Paper | null>(null);
+  const listeningUrl = useListeningUrl(paper?.id);
   const [keyText, setKeyText] = useState("");
   const [replayLimit, setReplayLimit] = useState("");
   const [busy, setBusy] = useState("");
@@ -240,7 +242,7 @@ export default function PaperDetail() {
             />
           </label>
         </div>
-        {paper.listening && <audio style={{ width: "100%", marginTop: 12 }} controls src={`/api/papers/${paper.id}/listening`} />}
+        {paper.listening && listeningUrl && <audio style={{ width: "100%", marginTop: 12 }} controls src={listeningUrl} />}
       </div>
 
       <div className="card">
