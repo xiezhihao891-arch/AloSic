@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Exam, Hub } from "@shared/learn";
+import type { Paper } from "@shared/types";
 import { formatTime } from "../api";
 import { generateExam, listExams } from "../core/exams";
 import { listHubs } from "../core/hubs";
+import { listPapers } from "../core/papers";
 
 export default function Exams() {
   const navigate = useNavigate();
   const [hubs, setHubs] = useState<Hub[]>([]);
   const [exams, setExams] = useState<Exam[]>([]);
+  const [papers, setPapers] = useState<Paper[]>([]);
   const [hubId, setHubId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -17,6 +20,7 @@ export default function Exams() {
     const list = (await listHubs()).filter((hub) => hub.status === "ready");
     setHubs(list);
     setExams(await listExams());
+    setPapers(await listPapers());
     setHubId((current) => current || list[0]?.id || "");
   }
 
@@ -49,8 +53,11 @@ export default function Exams() {
       <div className="page-head">
         <div>
           <p className="sub">Exams</p>
-          <h1>按进度考试</h1>
+          <h1>考试</h1>
         </div>
+        <button className="btn ghost" onClick={() => navigate("/exams/upload")}>
+          上传试卷
+        </button>
       </div>
       {error && <div className="error-banner">{error}</div>}
       <div className="card stack">
@@ -70,12 +77,33 @@ export default function Exams() {
           {busy ? "正在出题…" : "按当前进度出题"}
         </button>
       </div>
-      {exams.length === 0 ? (
+
+      <p className="muted small" style={{ marginTop: 8 }}>也可以点右上角「上传试卷」，把已有的 PDF、Word 或图片做成在线练习，交卷后自动批改并显示答案。</p>
+
+      {papers.length > 0 && (
+        <div className="list" style={{ marginTop: 8 }}>
+          {papers.map((paper) => (
+            <button key={paper.id} className="item" onClick={() => navigate(`/exams/papers/${paper.id}`)}>
+              <div>
+                <h3>{paper.title}</h3>
+                <p className="meta">
+                  {paper.subject || "未分类"} · {paper.questions.length} 题 · {formatTime(paper.updatedAt)}
+                </p>
+              </div>
+              <div>
+                <span className="badge">上传试卷</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {exams.length === 0 && papers.length === 0 ? (
         <div className="empty">
           <h2>还没有考试记录</h2>
-          <p>先建立一个枢纽并走几步学习路径，再在这里出题。</p>
+          <p>可以按枢纽进度出题，也可以点右上角「上传试卷」，把已有试卷做成在线练习。</p>
         </div>
-      ) : (
+      ) : exams.length > 0 ? (
         <div className="list">
           {exams.map((exam) => (
             <button key={exam.id} className="item" onClick={() => navigate(`/exams/${exam.id}`)}>
@@ -89,7 +117,7 @@ export default function Exams() {
             </button>
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

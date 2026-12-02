@@ -129,7 +129,7 @@ final class AlosicDns implements Dns {
         Request request = new Request.Builder()
                 .url(target)
                 .header("Accept", "application/dns-json")
-                .header("User-Agent", "AloSic/0.4.3")
+                .header("User-Agent", "AloSic/0.4.4")
                 .get()
                 .build();
         dohClient.newCall(request).enqueue(new Callback() {

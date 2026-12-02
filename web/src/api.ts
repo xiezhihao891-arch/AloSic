@@ -20,3 +20,15 @@ export const api = {
   settings: async () => getSettingsPublic(),
   saveSettings: async (patch: Partial<SettingsRecord>) => updateSettings(patch),
 };
+
+export function typeLabel(type: string) {
+  const map: Record<string, string> = {
+    single: "单选",
+    multiple: "多选",
+    fill: "填空",
+    short: "简答",
+    essay: "作文",
+    listening: "听力",
+  };
+  return map[type] ?? type;
+}

@@ -18,9 +18,9 @@ AloSic 是一个装在自己设备上的探索式学习软件：只要连好你�
 
 1. 用手机自带的浏览器打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.4.3.apk`** 下载。  
+2. 往下拉到 **Assets**（资源）一栏，点 **`AloSic-0.4.4.apk`** 下载。  
    也可以直接用这个文件链接：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.3/AloSic-0.4.3.apk
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.4/AloSic-0.4.4.apk
 3. 下载完成后点开这个文件。如果系统提示「禁止安装未知来源的应用」或「不信任此来源」：
    - 打开手机 **设置 → 安全 / 应用管理 / 应用权限**（不同品牌名称略有不同）
    - 允许当前使用的浏览器或「文件管理」**安装未知来源的应用**
@@ -36,15 +36,15 @@ AloSic 是一个装在自己设备上的探索式学习软件：只要连好你�
 
 1. 打开发布页：  
    **https://github.com/xiezhihao891-arch/AloSic/releases/latest**
-2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.4.3-windows-x64.exe`**。  
+2. 往下拉到 **Assets**（资源），推荐下载安装包 **`AloSic-Setup-0.4.4-windows-x64.exe`**。  
    直接链接：  
-   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.3/AloSic-Setup-0.4.3-windows-x64.exe
+   https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.4/AloSic-Setup-0.4.4-windows-x64.exe
 3. 双击安装包。如果弹出「Windows 已保护你的电脑」或 SmartScreen 提示：点 **更多信息**，再点 **仍要运行**。看清名称是 AloSic 后再继续。这是自己打包的安装包，还没有购买 Windows 代码签名证书，系统常会多问一次。
 4. 安装不需要管理员权限，默认会装到当前用户目录，并在桌面和开始菜单创建白底花体 α 的 **AloSic** 快捷方式。
 5. 第一次使用请先进入 **设置**，填写你自己的 API 密钥、Base URL 和模型名。密钥只保存在这台电脑上。
 
-如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.4.3-windows-x64.zip`**  
-https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.3/AloSic-0.4.3-windows-x64.zip  
+如果你不想安装、只想解压即用：下载便携版 **`AloSic-0.4.4-windows-x64.zip`**  
+https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.4/AloSic-0.4.4-windows-x64.zip  
 解压后保留整个文件夹，双击其中的 **AloSic.exe**。不要只单独拷走这一个 exe。
 
 ---
@@ -54,12 +54,13 @@ https://github.com/xiezhihao891-arch/AloSic/releases/download/v0.4.3/AloSic-0.4.
 - **学习枢纽**：只要给一个学习主题就可以建立枢纽。应用会优先检索百度百科、有道词典等公开资料（维基百科若可访问也会引用），再用你连接的模型整理成由易到难的路径。一次只走一步，通过一个小检查后再进入下一步。可以随时复习已经学过的步骤。
 - **直到比较熟练**：会记录当前进度、已完成的步骤和薄弱点。这里的「精通」是应用内的练习评估，不是证书或官方认定。
 - **按进度考试**：可在枢纽里，或在「考试」页，让模型根据你已经学过的内容和薄弱点出题。客观题自动判分，简答题由模型点评。分数只是练习参考，不是官方考试成绩。
+- **上传试卷**：在「考试」页右上角有一个「上传试卷」按钮。可以上传 PDF、Word 或图片，先校对提取出的文字，再切题做成在线练习。交卷后会自动批改；如果原卷没有答案，也可以让已连接的模型生成参考答案。这项功能是另外加的，不会取代按进度出题。
 - **笔记**：学习或阅读解答时，右下角有一个小的「笔记」浮窗。在正文里长按（手机）或拖选（电脑）需要的句子，再点「将选中内容存入笔记」。笔记页可按枢纽查看、编辑和删除。
 - **解答问题**：在「问答」专区先指定一个学习枢纽，再提问。模型只会结合该枢纽的主题、学习路径、进度和笔记来回答。回答里的句子同样可以选中后存入笔记。
 
 ### 在中国大陆使用
 
-这一版（0.4.3）的目标是**不用 VPN 也能建立枢纽、学习和提问**。
+这一版（0.4.4）的目标是**不用 VPN 也能建立枢纽、学习和提问**。
 
 - 模型调用走你在「设置」里填写的 API 地址。默认的 DeepSeek（`https://api.deepseek.com`，推荐模型 `deepseek-flash`）在中国大陆一般可以直连。官方 OpenAI（`api.openai.com`）通常不能直连，除非你的网络本身可以访问。
 - 建立枢纽时的资料检索会**优先使用百度百科、有道词典**等在中国大陆通常可访问、且不必再注册额外密钥的公开来源。已经查到这些资料后，不再等待维基百科或 Wikidata。只有国内来源都不可用时，才会短超时尝试维基作为后备；连不上会很快跳过，不会编造出处。
