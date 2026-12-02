@@ -2,7 +2,7 @@ import { hasMainlandSources, type SourceRef } from "@shared/learn";
 import { buildRetrievalNote, isTimeoutLike, parseBaiduLemmaCard, parseYoudaoJson } from "@shared/retrieveParse";
 import { appFetchJsonLimited } from "./http";
 
-const UA = "AloSic/0.4.4 (https://github.com/xiezhihao891-arch/AloSic; exploratory learning app)";
+const UA = "AloSic/0.4.5 (https://github.com/xiezhihao891-arch/AloSic; exploratory learning app)";
 const headers = { Accept: "application/json", "User-Agent": UA };
 const REQUEST_MS = 8_000;
 

@@ -28,14 +28,19 @@ export default function Layout({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
-        <div className="foot">密钥只保存在本机</div>
+        <div className="foot">
+          <NavLink to="/lookup">查词</NavLink>
+          <div>密钥只保存在本机</div>
+        </div>
       </aside>
       <header className="topbar">
         <span className="brand-row">
           <img className="mark" src="/icons/alpha-mark.svg" width={22} height={22} alt="" />
           <strong>AloSic</strong>
         </span>
-        <span>LOCAL</span>
+        <NavLink to="/lookup" className="topbar-lookup">
+          查词
+        </NavLink>
       </header>
       <main className="main">{children}</main>
       <nav className="tabbar tabbar-5">

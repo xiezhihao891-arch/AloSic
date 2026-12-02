@@ -13,6 +13,7 @@ import {
 import { chatCompletions, parseJsonFromModel } from "./ai";
 import { id, nowIso } from "./util";
 import { idbAll, idbDelete, idbGet, idbSet } from "./idb";
+import { clipMaterials } from "@shared/lookup";
 import { retrieveTopic, sourcesToPrompt } from "./retrieve";
 import { bestExamScore } from "./exams";
 
@@ -59,6 +60,37 @@ export async function createHub(topic: string): Promise<Hub> {
   return hub;
 }
 
+export async function createHubFromFiles(input: {
+  topic: string;
+  material: string;
+  sourceNames: string[];
+}): Promise<Hub> {
+  const trimmed = input.topic.trim();
+  const material = input.material.trim();
+  if (!material) throw new Error("请先上传文件并确认提取出的文字。");
+  if (!trimmed) throw new Error("请先填写一个学习主题，或等提取完成后再确认。");
+  if (trimmed.length > 80) throw new Error("主题请控制在 80 字以内。");
+  const hub: Hub = {
+    id: id("hub"),
+    topic: trimmed,
+    title: trimmed,
+    summary: "",
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+    status: "retrieving",
+    buildStage: "retrieving",
+    buildDetail: "正在检索补充资料",
+    sources: [],
+    modules: [],
+    progress: emptyProgress(),
+    sourceMaterial: material,
+    sourceNames: input.sourceNames.filter(Boolean),
+    createdFrom: "files",
+  };
+  await idbSet("hubs", hub);
+  return hub;
+}
+
 const inflight = new Map<string, Promise<Hub>>();
 
 export function isBuildInFlight(hubId: string): boolean {
@@ -67,20 +99,33 @@ export function isBuildInFlight(hubId: string): boolean {
 
 export { planHubResume };
 
-function outlinePrompt(topic: string, sourceText: string, retrieved: boolean): string {
-  return `你是学习路径设计师。根据学习主题和公开资料（可能为空），列出一条由易到难的大纲，不要写正文。
+function knowledgeForPrompt(hub: Hub): string {
+  const parts: string[] = [];
+  if (hub.sourceMaterial?.trim()) {
+    parts.push(`用户上传资料（主要依据，不得与之矛盾，也不要编造其中没有的关键事实）：\n${clipMaterials(hub.sourceMaterial)}`);
+  }
+  parts.push(`公开检索资料（仅作补充）：\n${sourcesToPrompt(hub.sources)}`);
+  return parts.join("\n\n");
+}
+
+function outlinePrompt(hub: Hub): string {
+  const fromFiles = Boolean(hub.sourceMaterial?.trim());
+  return `你是学习路径设计师。根据学习主题和资料（可能为空），列出一条由易到难的大纲，不要写正文。
 
 要求：
 - 只输出 JSON 对象：title, summary, modules。
 - modules 有 6 到 12 项，按由易到难排序。
 - 每项只有 title 和 goal（本步学完应能做到什么）。不要写 body，不要写测验。
 - 使用中文（专有名词可保留原文）。这是应用内练习路径，不是证书。
+${fromFiles ? "- 必须优先依据用户上传资料组织路径；公开资料只作补充。不得编造与上传资料矛盾的内容。" : ""}
 
-学习主题：${topic}
-是否检索到公开资料：${retrieved ? "是" : "否"}
+学习主题：${hub.topic}
+是否有上传资料：${fromFiles ? "是" : "否"}
+是否检索到公开资料：${hub.sources.length > 0 ? "是" : "否"}
+上传文件：${(hub.sourceNames ?? []).join("、") || "无"}
 
-公开资料：
-${sourceText}`;
+资料：
+${knowledgeForPrompt(hub)}`;
 }
 
 function moduleBatchPrompt(hub: Hub, batch: OutlineItem[], startIndex: number, total: number): string {
@@ -100,8 +145,8 @@ function moduleBatchPrompt(hub: Hub, batch: OutlineItem[], startIndex: number, t
 步骤：
 ${list}
 
-公开资料：
-${sourcesToPrompt(hub.sources)}`;
+资料：
+${knowledgeForPrompt(hub)}${hub.sourceMaterial?.trim() ? "\n\n注意：讲解必须优先依据用户上传资料，公开资料只作补充；不要编造与上传资料矛盾的内容。" : ""}`;
 }
 
 async function generateOutline(hub: Hub): Promise<{ title: string; summary: string; items: OutlineItem[] }> {
@@ -110,7 +155,7 @@ async function generateOutline(hub: Hub): Promise<{ title: string; summary: stri
       { role: "system", content: "你只输出一个 JSON 对象，不要附加说明。" },
       {
         role: "user",
-        content: outlinePrompt(hub.topic, sourcesToPrompt(hub.sources), hub.sources.length > 0),
+        content: outlinePrompt(hub),
       },
     ],
     { temperature: 0.3, timeoutMs: 60_000 },
@@ -145,7 +190,7 @@ async function buildHubOnce(hubId: string): Promise<Hub> {
         ...hub,
         status: "retrieving",
         buildStage: "retrieving",
-        buildDetail: "正在检索公开资料",
+        buildDetail: hub.sourceMaterial ? "正在检索补充资料" : "正在检索公开资料",
         errorMessage: undefined,
       });
       const retrieval = await retrieveTopic(hub.topic);

@@ -71,11 +71,47 @@ export default function Hubs() {
           <p className="sub">Hubs</p>
           <h1>学习枢纽</h1>
         </div>
+        <div className="row">
+          <button className="btn ghost" onClick={() => navigate("/lookup")}>
+            查词
+          </button>
+          <button className="btn ghost" onClick={() => navigate("/hubs/from-files")}>
+            从文件建立枢纽
+          </button>
+        </div>
       </div>
       {!hasKey && (
-        <div className="error-banner">请先到「设置」填写你自己的 API 密钥，然后才能建立枢纽、出题或提问。密钥只保存在这台设备上。</div>
+        <div className="error-banner">请先到「设置」填写你自己的 API 密钥，然后才能建立枢纽、查词、出题或提问。密钥只保存在这台设备上。</div>
       )}
       {error && <div className="error-banner">{error}</div>}
+
+      <div className="card stack">
+        <label className="field">
+          查词
+          <input
+            placeholder="输入一个词语，检索释义并对照已有枢纽"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                const value = (e.target as HTMLInputElement).value.trim();
+                if (value) navigate(`/lookup?q=${encodeURIComponent(value)}`);
+              }
+            }}
+          />
+        </label>
+        <div className="row">
+          <button
+            className="btn ghost"
+            onClick={(e) => {
+              const input = (e.currentTarget.closest(".card") as HTMLElement | null)?.querySelector("input");
+              const value = input?.value.trim() ?? "";
+              if (value) navigate(`/lookup?q=${encodeURIComponent(value)}`);
+              else navigate("/lookup");
+            }}
+          >
+            查询
+          </button>
+        </div>
+      </div>
 
       <div className="card stack">
         <label className="field">
@@ -94,6 +130,9 @@ export default function Hubs() {
         <div className="row">
           <button className="btn" disabled={busy || !topic.trim()} onClick={() => void create()}>
             {busy ? "正在检索并整理…" : "建立枢纽"}
+          </button>
+          <button className="btn ghost" disabled={busy} onClick={() => navigate("/hubs/from-files")}>
+            从文件建立枢纽
           </button>
         </div>
       </div>

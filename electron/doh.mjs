@@ -108,7 +108,7 @@ function requestJson(hostname, path, query, timeoutMs = 4000) {
         servername: hostname,
         lookup: lookupFunction(ip),
         rejectUnauthorized: true,
-        headers: { Accept: "application/dns-json", "User-Agent": "AloSic/0.4.4" },
+        headers: { Accept: "application/dns-json", "User-Agent": "AloSic/0.4.5" },
       },
       (res) => {
         const chunks = [];

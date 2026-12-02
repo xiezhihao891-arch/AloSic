@@ -69,6 +69,10 @@ export interface Hub {
   buildStage?: BuildStage;
   buildDetail?: string;
   outline?: OutlineItem[];
+  /** Confirmed text from user-uploaded PDF / Word / photos. */
+  sourceMaterial?: string;
+  sourceNames?: string[];
+  createdFrom?: "topic" | "files";
 }
 
 export interface Note {
